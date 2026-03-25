@@ -1,0 +1,22 @@
+# frame-pilot
+
+> Adaptive frame selection gateway that reduces vision LLM API costs by 3–5x on video understanding tasks.
+
+## Docs
+
+- [README](README.md): Overview, install, usage, API reference, architecture
+- [SPEC](SPEC.md): Original requirements, research papers, reference repos, market analysis
+
+## Source Files
+
+- [internal/api/types.go](internal/api/types.go): HTTP request/response types — AnalyzeRequest, AnalyzeResponse, InputFrame, IterationTrace, UsageStats, ErrorResponse, HealthResponse
+- [internal/config/config.go](internal/config/config.go): Config struct with JSON loading and env variable overrides (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, FRAME_PILOT_PORT, FRAME_PILOT_PROVIDER, FRAME_PILOT_MODEL)
+- [internal/llm/provider.go](internal/llm/provider.go): Provider interface (Chat, Name), ChatRequest/ChatResponse types, NewProvider factory, TextMessage/ImageMessage helpers
+- [internal/llm/openai.go](internal/llm/openai.go): OpenAI Chat Completions backend with multimodal (base64 image) support
+- [internal/llm/anthropic.go](internal/llm/anthropic.go): Anthropic Messages API backend
+- [internal/llm/gemini.go](internal/llm/gemini.go): Google Gemini backend
+- [internal/planner/adaptive.go](internal/planner/adaptive.go): AdaptivePlanner — SPAR loop implementation; scores frames, sends batches to LLM, selects focus frames from reflection output
+- [internal/planner/scorer.go](internal/planner/scorer.go): Frame scoring (motion via pixel diff, novelty via inter-frame distance, query-keyword overlap); composite weighted score; TopK selection
+- [internal/planner/reflection.go](internal/planner/reflection.go): ParseReflection (LLM JSON output parser), BuildReflectionPrompt, BuildUserPrompt
+- [internal/sampler/temporal.go](internal/sampler/temporal.go): UniformIndices (evenly-spaced frame selection), TimestampsToIndices, TimeRangeIndices, Timestamps helpers
+- [internal/cache/store.go](internal/cache/store.go): Thread-safe in-memory cache with TTL eviction, HashKey for deterministic cache keys
